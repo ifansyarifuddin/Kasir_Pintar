@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "161499221280",
+    "project_id": "kasirpintar-4f474",
+    "storage_bucket": "kasirpintar-4f474.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:161499221280:android:db93d59060c2e157001b45",
+        "android_client_info": {
+          "package_name": "com.example.kasir_pintar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgVnJsufgVAHb-jIDak8T6dTeqVYVGh3w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/app_colors.dart';
-import '../utils/app_themes.dart';
 import '../utils/responsive.dart';
 import '../screens/base_screen.dart';
 
@@ -51,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: 'Settings',
       body: RefreshIndicator(
         onRefresh: () async {
-          await Future.delayed(const Duration(seconds  : 1));
+          await Future.delayed(const Duration(seconds: 1));
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),

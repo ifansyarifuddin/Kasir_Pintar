@@ -4,7 +4,6 @@ import '../models/product.dart';
 import '../providers/product_provider.dart';
 import '../widgets/search_bar.dart' as custom_search;
 import '../widgets/category_tabs.dart';
-import '../widgets/product_card.dart';
 import '../screens/base_screen.dart';
 import '../screens/add_edit_product_screen.dart';
 import '../utils/responsive.dart';
@@ -297,7 +296,7 @@ class InventoryProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stockStatus = _getStockStatus(product.stockQuantity);
+    final stockStatus = _StockStatus.getStockStatus(product.stockQuantity);
 
     return Card(
       elevation: 2,
@@ -386,15 +385,6 @@ class InventoryProductCard extends StatelessWidget {
     );
   }
 
-  _StockStatus _getStockStatus(int quantity) {
-    if (quantity == 0) {
-      return _StockStatus(Icons.error, AppColors.error);
-    } else if (quantity <= 10) {
-      return _StockStatus(Icons.warning, AppColors.warning);
-    } else {
-      return _StockStatus(Icons.check_circle, AppColors.success);
-    }
-  }
 }
 
 class InventoryProductListItem extends StatelessWidget {
@@ -411,7 +401,7 @@ class InventoryProductListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stockStatus = _getStockStatus(product.stockQuantity);
+    final stockStatus = _StockStatus.getStockStatus(product.stockQuantity);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -442,9 +432,10 @@ class InventoryProductListItem extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   'Stock: ${product.stockQuantity}',
-                  style: TextStyle(
+                  style: AppTextStyles.bodySmall.copyWith(
                     color: stockStatus.color,
                     fontSize: 12,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -460,7 +451,15 @@ class InventoryProductListItem extends StatelessWidget {
     );
   }
 
-  _StockStatus _getStockStatus(int quantity) {
+}
+
+class _StockStatus {
+  final IconData icon;
+  final Color color;
+
+  _StockStatus(this.icon, this.color);
+
+  static _StockStatus getStockStatus(int quantity) {
     if (quantity == 0) {
       return _StockStatus(Icons.error, AppColors.error);
     } else if (quantity <= 10) {
@@ -469,13 +468,6 @@ class InventoryProductListItem extends StatelessWidget {
       return _StockStatus(Icons.check_circle, AppColors.success);
     }
   }
-}
-
-class _StockStatus {
-  final IconData icon;
-  final Color color;
-
-  _StockStatus(this.icon, this.color);
 }
 
 class StockAdjustmentDialog extends StatefulWidget {

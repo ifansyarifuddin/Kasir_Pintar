@@ -1,105 +1,15 @@
 import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import '../models/transaction.dart';
 import '../models/product.dart';
 
 class TransactionProvider with ChangeNotifier {
-  final List<Transaction> _transactions = [
-    // Sample data for demonstration
-    Transaction(
-      id: 'TXN001',
-      customerName: 'John Doe',
-      dateTime: DateTime.now().subtract(const Duration(hours: 2)),
-      status: 'completed',
-      paymentMethod: 'cash',
-      cashierName: 'Alice Johnson',
-      items: [
-        TransactionItem(
-          product: Product(
-            id: '1',
-            name: 'Coffee',
-            imageUrl: 'https://via.placeholder.com/150',
-            price: 3.50,
-            category: 'Beverages',
-            description: 'Fresh brewed coffee',
-            stockQuantity: 50,
-          ),
-          quantity: 2,
-          price: 3.50,
-        ),
-        TransactionItem(
-          product: Product(
-            id: '2',
-            name: 'Burger',
-            imageUrl: 'https://via.placeholder.com/150',
-            price: 8.99,
-            category: 'Food',
-            description: 'Delicious beef burger',
-            stockQuantity: 25,
-          ),
-          quantity: 1,
-          price: 8.99,
-        ),
-      ],
-      subtotal: 16.99,
-      tax: 1.70,
-      discount: 0.0,
-      totalAmount: 18.69,
-    ),
-    Transaction(
-      id: 'TXN002',
-      customerName: 'Jane Smith',
-      dateTime: DateTime.now().subtract(const Duration(days: 1)),
-      status: 'completed',
-      paymentMethod: 'qris',
-      cashierName: 'Bob Wilson',
-      items: [
-        TransactionItem(
-          product: Product(
-            id: '3',
-            name: 'Pizza',
-            imageUrl: 'https://via.placeholder.com/150',
-            price: 12.99,
-            category: 'Food',
-            description: 'Margherita pizza',
-            stockQuantity: 15,
-          ),
-          quantity: 1,
-          price: 12.99,
-        ),
-      ],
-      subtotal: 12.99,
-      tax: 1.30,
-      discount: 0.0,
-      totalAmount: 14.29,
-    ),
-    Transaction(
-      id: 'TXN003',
-      customerName: 'Mike Johnson',
-      dateTime: DateTime.now().subtract(const Duration(days: 2)),
-      status: 'pending',
-      paymentMethod: 'card',
-      cashierName: 'Alice Johnson',
-      items: [
-        TransactionItem(
-          product: Product(
-            id: '1',
-            name: 'Coffee',
-            imageUrl: 'https://via.placeholder.com/150',
-            price: 3.50,
-            category: 'Beverages',
-            description: 'Fresh brewed coffee',
-            stockQuantity: 50,
-          ),
-          quantity: 3,
-          price: 3.50,
-        ),
-      ],
-      subtotal: 10.50,
-      tax: 1.05,
-      discount: 0.0,
-      totalAmount: 11.55,
-    ),
-  ];
+  final firestore.FirebaseFirestore _firestore = firestore.FirebaseFirestore.instance;
+  final List<Transaction> _transactions = [];
+  final Map<String, Product> _productMap = {};
+  bool _isLoading = false;
+
+  bool get isLoading => _isLoading;
 
   List<Transaction> get transactions => List.unmodifiable(_transactions);
 
@@ -111,6 +21,58 @@ class TransactionProvider with ChangeNotifier {
   List<String> get statuses {
     final statusSet = _transactions.map((t) => t.status).toSet();
     return ['All', ...statusSet];
+  }
+
+  void setProducts(List<Product> products) {
+    _productMap.clear();
+    for (var product in products) {
+      _productMap[product.id] = product;
+    }
+  }
+
+  Future<void> loadTransactions() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final snapshot = await _firestore.collection('transactions').get();
+      _transactions.clear();
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final itemsData = data['items'] as List<dynamic>? ?? [];
+        final items = <TransactionItem>[];
+        for (var itemData in itemsData) {
+          final productId = itemData['productId'] as String;
+          final quantity = itemData['quantity'] as int;
+          final price = (itemData['price'] ?? 0.0).toDouble();
+          final product = _productMap[productId];
+          if (product != null) {
+            items.add(TransactionItem(
+              product: product,
+              quantity: quantity,
+              price: price,
+            ));
+          }
+        }
+        _transactions.add(Transaction(
+          id: doc.id,
+          customerName: data['customerName'] ?? '',
+          dateTime: (data['dateTime'] as firestore.Timestamp?)?.toDate() ?? DateTime.now(),
+          status: data['status'] ?? '',
+          paymentMethod: data['paymentMethod'] ?? '',
+          cashierName: data['cashierName'] ?? '',
+          items: items,
+          subtotal: (data['subtotal'] ?? 0.0).toDouble(),
+          tax: (data['tax'] ?? 0.0).toDouble(),
+          discount: (data['discount'] ?? 0.0).toDouble(),
+          totalAmount: (data['totalAmount'] ?? 0.0).toDouble(),
+        ));
+      }
+    } catch (e) {
+      print('Error loading transactions: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   List<Transaction> getTransactionsByDateRange(DateTime start, DateTime end) {
@@ -166,22 +128,69 @@ class TransactionProvider with ChangeNotifier {
     return _transactions.firstWhere((transaction) => transaction.id == id);
   }
 
-  void addTransaction(Transaction transaction) {
-    _transactions.add(transaction);
-    notifyListeners();
-  }
-
-  void updateTransaction(Transaction updatedTransaction) {
-    final index = _transactions.indexWhere((transaction) => transaction.id == updatedTransaction.id);
-    if (index >= 0) {
-      _transactions[index] = updatedTransaction;
+  Future<void> addTransaction(Transaction transaction) async {
+    try {
+      final itemsData = transaction.items.map((item) => {
+        'productId': item.product.id,
+        'quantity': item.quantity,
+        'price': item.price,
+      }).toList();
+      await _firestore.collection('transactions').doc(transaction.id).set({
+        'customerName': transaction.customerName,
+        'dateTime': firestore.Timestamp.fromDate(transaction.dateTime),
+        'status': transaction.status,
+        'paymentMethod': transaction.paymentMethod,
+        'cashierName': transaction.cashierName,
+        'items': itemsData,
+        'subtotal': transaction.subtotal,
+        'tax': transaction.tax,
+        'discount': transaction.discount,
+        'totalAmount': transaction.totalAmount,
+      });
+      _transactions.add(transaction);
       notifyListeners();
+    } catch (e) {
+      print('Error adding transaction: $e');
     }
   }
 
-  void deleteTransaction(String transactionId) {
-    _transactions.removeWhere((transaction) => transaction.id == transactionId);
-    notifyListeners();
+  Future<void> updateTransaction(Transaction updatedTransaction) async {
+    try {
+      final itemsData = updatedTransaction.items.map((item) => {
+        'productId': item.product.id,
+        'quantity': item.quantity,
+        'price': item.price,
+      }).toList();
+      await _firestore.collection('transactions').doc(updatedTransaction.id).update({
+        'customerName': updatedTransaction.customerName,
+        'dateTime': firestore.Timestamp.fromDate(updatedTransaction.dateTime),
+        'status': updatedTransaction.status,
+        'paymentMethod': updatedTransaction.paymentMethod,
+        'cashierName': updatedTransaction.cashierName,
+        'items': itemsData,
+        'subtotal': updatedTransaction.subtotal,
+        'tax': updatedTransaction.tax,
+        'discount': updatedTransaction.discount,
+        'totalAmount': updatedTransaction.totalAmount,
+      });
+      final index = _transactions.indexWhere((transaction) => transaction.id == updatedTransaction.id);
+      if (index >= 0) {
+        _transactions[index] = updatedTransaction;
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error updating transaction: $e');
+    }
+  }
+
+  Future<void> deleteTransaction(String transactionId) async {
+    try {
+      await _firestore.collection('transactions').doc(transactionId).delete();
+      _transactions.removeWhere((transaction) => transaction.id == transactionId);
+      notifyListeners();
+    } catch (e) {
+      print('Error deleting transaction: $e');
+    }
   }
 
   // Simulated methods for transaction actions
@@ -190,12 +199,12 @@ class TransactionProvider with ChangeNotifier {
     print('Printing receipt for transaction: $transactionId');
   }
 
-  void refundTransaction(String transactionId) {
+  Future<void> refundTransaction(String transactionId) async {
     final index = _transactions.indexWhere((transaction) => transaction.id == transactionId);
     if (index >= 0) {
       final transaction = _transactions[index];
-      _transactions[index] = transaction.copyWith(status: 'refunded');
-      notifyListeners();
+      final updated = transaction.copyWith(status: 'refunded');
+      await updateTransaction(updated);
     }
   }
 }

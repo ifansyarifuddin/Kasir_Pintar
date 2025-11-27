@@ -4,7 +4,7 @@ import '../utils/app_text_styles.dart';
 
 class ProductCard extends StatelessWidget {
   final String name;
-  final String imageUrl;
+  final String? imageUrl;
   final double price;
   final String category;
   final bool isAvailable;
@@ -14,7 +14,7 @@ class ProductCard extends StatelessWidget {
   const ProductCard({
     super.key,
     required this.name,
-    required this.imageUrl,
+    this.imageUrl,
     required this.price,
     required this.category,
     this.isAvailable = true,
@@ -42,7 +42,7 @@ class ProductCard extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
                 image: DecorationImage(
-                  image: NetworkImage(imageUrl),
+                  image: NetworkImage(imageUrl != null && imageUrl!.isNotEmpty ? imageUrl! : 'https://via.placeholder.com/300x200/cccccc/000000?text=No+Image'),
                   fit: BoxFit.cover,
                 ),
               ),

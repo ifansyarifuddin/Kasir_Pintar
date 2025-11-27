@@ -271,7 +271,7 @@ class _POSScreenState extends State<POSScreen> {
                   ),
 
                 // Bottom padding for FAB
-                const SizedBox(height: 80),
+                const SizedBox(height: 39),
               ],
             ),
           ),

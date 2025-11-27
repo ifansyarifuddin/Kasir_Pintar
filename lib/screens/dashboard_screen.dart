@@ -105,136 +105,138 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BaseScreen(
-      title: 'Dashboard',
-      body: RefreshIndicator(
-        onRefresh: _onRefresh,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: BaseScreenLayout(
-            padding: Responsive.padding(context),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Welcome Message
-                Text(
-                  'Welcome back, $userName!',
-                  style: AppTextStyles.heading3.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).textTheme.displaySmall?.color,
+    return Scaffold(
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _onRefresh,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: BaseScreenLayout(
+              padding: Responsive.padding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Welcome Message
+                  Text(
+                    'Welcome back, $userName!',
+                    style: AppTextStyles.heading3.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).textTheme.displaySmall?.color,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Here\'s your business overview for today.',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Here\'s your business overview for today.',
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-                // Stats Cards
-                ResponsiveLayout(
-                  mobile: Column(
-                    children: stats.map((stat) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: StatCard(
-                        title: stat['title'],
-                        value: stat['value'],
-                        icon: stat['icon'],
-                        percentageChange: stat['percentageChange'],
-                      ),
-                    )).toList(),
-                  ),
-                  tablet: Row(
-                    children: stats.map((stat) => Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                  // Stats Cards
+                  ResponsiveLayout(
+                    mobile: Column(
+                      children: stats.map((stat) => Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
                         child: StatCard(
                           title: stat['title'],
                           value: stat['value'],
                           icon: stat['icon'],
                           percentageChange: stat['percentageChange'],
                         ),
-                      ),
-                    )).toList(),
-                  ),
-                  desktop: Row(
-                    children: stats.map((stat) => Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: StatCard(
-                          title: stat['title'],
-                          value: stat['value'],
-                          icon: stat['icon'],
-                          percentageChange: stat['percentageChange'],
+                      )).toList(),
+                    ),
+                    tablet: Row(
+                      children: stats.map((stat) => Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: StatCard(
+                            title: stat['title'],
+                            value: stat['value'],
+                            icon: stat['icon'],
+                            percentageChange: stat['percentageChange'],
+                          ),
                         ),
-                      ),
-                    )).toList(),
+                      )).toList(),
+                    ),
+                    desktop: Row(
+                      children: stats.map((stat) => Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: StatCard(
+                            title: stat['title'],
+                            value: stat['value'],
+                            icon: stat['icon'],
+                            percentageChange: stat['percentageChange'],
+                          ),
+                        ),
+                      )).toList(),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-                // Sales Chart
-                Text(
-                  'Weekly Sales Overview',
-                  style: AppTextStyles.heading4,
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ChartWidget(
-                    data: chartData,
-                    title: 'Sales (Rp)',
-                    height: 250,
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Quick Actions
-                Text(
-                  'Quick Actions',
-                  style: AppTextStyles.heading4,
-                ),
-                const SizedBox(height: 16),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: Responsive.gridCrossAxisCount(context),
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 1,
-                  ),
-                  itemCount: quickActions.length,
-                  itemBuilder: (context, index) {
-                    final action = quickActions[index];
-                    return QuickActionButton(
-                      label: action['label'],
-                      icon: action['icon'],
-                      onPressed: () => _onQuickAction(action['action']),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-
-                // Notification Banner
-                if (hasNotifications) ...[
-                  NotificationBanner(
-                    message: notificationMessage,
-                    type: NotificationType.warning,
-                    onClose: () {
-                      setState(() {
-                        hasNotifications = false;
-                      });
-                    },
+                  // Sales Chart
+                  Text(
+                    'Weekly Sales Overview',
+                    style: AppTextStyles.heading4,
                   ),
                   const SizedBox(height: 16),
+                  Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ChartWidget(
+                      data: chartData,
+                      title: 'Sales (Rp)',
+                      height: 250,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Quick Actions
+                  Text(
+                    'Quick Actions',
+                    style: AppTextStyles.heading4,
+                  ),
+                  const SizedBox(height: 16),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: Responsive.gridCrossAxisCount(context),
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 1,
+                    ),
+                    itemCount: quickActions.length,
+                    itemBuilder: (context, index) {
+                      final action = quickActions[index];
+                      return QuickActionButton(
+                        label: action['label'],
+                        icon: action['icon'],
+                        onPressed: () => _onQuickAction(action['action']),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Notification Banner
+                  if (hasNotifications) ...[
+                    NotificationBanner(
+                      message: notificationMessage,
+                      type: NotificationType.warning,
+                      onClose: () {
+                        setState(() {
+                          hasNotifications = false;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  const SizedBox(height: 33),
                 ],
-              ],
+              ),
             ),
           ),
         ),
